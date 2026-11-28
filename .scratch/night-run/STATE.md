@@ -12,7 +12,7 @@
 | 工单 | 名称 | 状态 | 开始 | 完成 | blockers | 备注 |
 |---|---|---|---|---|---|---|
 | [N1](issues/N1-verify-repo.md) | verify_repo 一键门禁 + 泄漏守卫 | accepted | 2026-11-28 22:23 | 2026-11-28 22:35 | | Flash 执行窗口实现（22:30 被取消时尚未提交），战略窗口补提交并验收（`2f70785`）；自述见 [reports/N1.md](reports/N1.md) |
-| [N2](issues/N2-context-reconcile.md) | CONTEXT.md 对账勘误 | dispatched | | | N1 | 2026-11-28 23:21 异机派发（start-plan Flash）；23:24 卡在权限确认（needs_attention·approval），awaiting-user |
+| [N2](issues/N2-context-reconcile.md) | CONTEXT.md 对账勘误 | active | 2026-11-28 23:25 | | N1 | 2026-11-28 23:21 异机派发（start-plan Flash）；23:24 权限确认已解除（工具调用全部正常执行），战略窗口 awaiting-user 观察已过时；23:25 开工 |
 | [N3](issues/N3-coverage-and-tests.md) | 覆盖率基线 + 补测 | queued | | | N1 | |
 | [N4](issues/N4-readonly-audits.md) | 只读审计报告（webui 攻击面 / 导入器健壮性） | queued | | | N1 | 报告落 `results/night-run/`，不入 git |
 | [W1](issues/W1-narrative-validator-draft.md) | 层④叙述校验器草稿 + ADR 草稿 | queued | | | N1 | 夜里只出草稿，技能封装待用户拍板 |
