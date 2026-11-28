@@ -13,7 +13,7 @@
 |---|---|---|---|---|---|---|
 | [N1](issues/N1-verify-repo.md) | verify_repo 一键门禁 + 泄漏守卫 | accepted | 2026-11-28 22:23 | 2026-11-28 22:35 | | Flash 执行窗口实现（22:30 被取消时尚未提交），战略窗口补提交并验收（`2f70785`）；自述见 [reports/N1.md](reports/N1.md) |
 | [N2](issues/N2-context-reconcile.md) | CONTEXT.md 对账勘误 | accepted | 2026-11-28 23:25 | 2026-11-28 23:30 | N1 | 2026-11-28 23:21 异机派发（start-plan Flash）；23:25 开工；23:30 收工；2026-11-29 00:01 巡检验收通过——四条全过（提交只碰允许路径 821050e/93d41f5/6d7162a/e9a9254；报告逐条附命令输出且「未能核实」节在；diff 九处改动与报告核实记录逐条对应、禁词「唯余/仅剩」亲跑清零；verify_repo 10/10 亲跑 exit 0）；自述见 [reports/N2.md](reports/N2.md) |
-| [N3](issues/N3-coverage-and-tests.md) | 覆盖率基线 + 补测 | dispatched | | | N1 | 2026-11-29 00:01 巡检续派（start-plan Flash）；00:02 窗口 needs_attention（approval）——新会话权限档仍逐条审批（§B4 风险复现，同 N2 初建），awaiting-user |
+| [N3](issues/N3-coverage-and-tests.md) | 覆盖率基线 + 补测 | active | 2026-11-29 00:16 | | N1 | 2026-11-29 00:01 巡检续派（start-plan Flash）；00:02 巡检曾观察 needs_attention（approval），00:16 权限确认已解除、窗口正常执行；00:16 执行窗口开工 |
 | [N4](issues/N4-readonly-audits.md) | 只读审计报告（webui 攻击面 / 导入器健壮性） | queued | | | N1 | 报告落 `results/night-run/`，不入 git |
 | [W1](issues/W1-narrative-validator-draft.md) | 层④叙述校验器草稿 + ADR 草稿 | queued | | | N1 | 夜里只出草稿，技能封装待用户拍板 |
 
