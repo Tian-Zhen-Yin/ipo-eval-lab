@@ -12,7 +12,7 @@
 | 工单 | 名称 | 状态 | 开始 | 完成 | blockers | 备注 |
 |---|---|---|---|---|---|---|
 | [N1](issues/N1-verify-repo.md) | verify_repo 一键门禁 + 泄漏守卫 | accepted | 2026-11-28 22:23 | 2026-11-28 22:35 | | Flash 执行窗口实现（22:30 被取消时尚未提交），战略窗口补提交并验收（`2f70785`）；自述见 [reports/N1.md](reports/N1.md) |
-| [N2](issues/N2-context-reconcile.md) | CONTEXT.md 对账勘误 | active | 2026-11-28 23:25 | | N1 | 2026-11-28 23:21 异机派发（start-plan Flash）；23:24 权限确认已解除（工具调用全部正常执行），战略窗口 awaiting-user 观察已过时；23:25 开工 |
+| [N2](issues/N2-context-reconcile.md) | CONTEXT.md 对账勘误 | done-awaiting-review | 2026-11-28 23:25 | 2026-11-28 23:30 | N1 | 2026-11-28 23:21 异机派发（start-plan Flash）；23:25 开工；23:30 收工——CONTEXT.md 九处勘误逐条命令核实（`93d41f5`），verify_repo 10/10，七项任务无「未能核实」项；自述见 [reports/N2.md](reports/N2.md) |
 | [N3](issues/N3-coverage-and-tests.md) | 覆盖率基线 + 补测 | queued | | | N1 | |
 | [N4](issues/N4-readonly-audits.md) | 只读审计报告（webui 攻击面 / 导入器健壮性） | queued | | | N1 | 报告落 `results/night-run/`，不入 git |
 | [W1](issues/W1-narrative-validator-draft.md) | 层④叙述校验器草稿 + ADR 草稿 | queued | | | N1 | 夜里只出草稿，技能封装待用户拍板 |
@@ -45,3 +45,4 @@
 - 2026-11-28 22:40 战略窗口：导出 `PLAYBOOK.md`（计划、异机执行手册、巡检任务定义、踩坑记录）。队列：N2~N4、W1 均 `queued`，下一张可派的是 N2。
 - 2026-11-28 23:21 战略窗口（异机）：按 PLAYBOOK §B 启动——仓库克隆至本机、Python 3.12 venv 依赖装齐、预检全绿（verify_repo 10/10，含 pytest 全量）；用户确认新会话默认权限模式不逐条确认（§B4）；本机承载项目标题为「ipo」而非源机器的「IPO-eva-lab」，HANDOFF §8 项目指针已相应修正；N2 派发。
 - 2026-11-28 23:24 战略窗口（异机）：N2 执行窗口状态 `needs_attention`（approval）——与源机器 22:18 同型：窗口已创建并开始干活，停在一个需要人工批准的操作上。账本记 awaiting-user；等用户在界面批准该操作并把该会话（及后续新会话默认）权限模式调成不逐条确认。期间不建巡检、不续派。
+- 2026-11-28 23:30 执行窗口：N2 收工——CONTEXT.md 九处对账勘误全部先命令核实再落笔：#3/#5/#9 遗留项关闭（`7aca6b4`+ci.yml:75 / `2173b9e`+`f40698a`+双脚本活跑 exit 0 / IPO-62/63 经 2026-11-13 事实核对头注了结）、tag 引用三处加注（本地远端均无 tag）、§5 追加 2026-11-28 现状注记（M1~M7/M-UI/企业数据接入）、§6 补 ADR-0013、#8 补 W1 安排；决策内容未动；docs/ 下同类漂移三处只列入报告未改。verify_repo 10/10，禁词清零，无「未能核实」项。提交 `93d41f5`（CONTEXT.md）+ `6d7162a`（报告）。
