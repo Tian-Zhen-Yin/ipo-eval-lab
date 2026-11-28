@@ -87,7 +87,7 @@
 
 ## 8. 开执行窗口
 
-`CreateSession`：项目用 `ListProjects` 查标题「IPO-eva-lab」，`model` 必须是 `account:bigmodel-start-plan/GLM-5.3-Flash`。创建后把标题改成「夜间执行窗口 · <工单号> · <工单名>」（巡检靠这个标题找到它）。提示词：
+`CreateSession`：项目用 `ListProjects` 查标题「ipo」（2026-11-28 异机核实：本机承载本仓库工作区的 app 项目标题为「ipo」，非源机器的「IPO-eva-lab」），`model` 必须是 `account:bigmodel-start-plan/GLM-5.3-Flash`。创建后把标题改成「夜间执行窗口 · <工单号> · <工单名>」（巡检靠这个标题找到它）。提示词：
 
 ```
 你是 ipo-eval-lab 的夜间执行窗口，本次只做工单 <工单号>。用户已离线，无法回答任何问题：遇到需要拍板的事，按工单「不确定时」一节处理，不要提问、不要等待。
