@@ -11,7 +11,7 @@
 
 | 工单 | 名称 | 状态 | 开始 | 完成 | blockers | 备注 |
 |---|---|---|---|---|---|---|
-| [N1](issues/N1-verify-repo.md) | verify_repo 一键门禁 + 泄漏守卫 | dispatched | | | | 2026-11-28 22:13 战略窗口派发；22:18 执行窗口读完三份文档后卡在权限确认（needs_attention / approval），等用户处理。awaiting-user |
+| [N1](issues/N1-verify-repo.md) | verify_repo 一键门禁 + 泄漏守卫 | active | 2026-11-28 22:23 | | | 22:13 派发；22:18 战略窗口曾记 needs_attention（权限确认）——22:23 已解除：执行窗口自检红线通过、正常执行中，开工 |
 | [N2](issues/N2-context-reconcile.md) | CONTEXT.md 对账勘误 | queued | | | N1 | |
 | [N3](issues/N3-coverage-and-tests.md) | 覆盖率基线 + 补测 | queued | | | N1 | |
 | [N4](issues/N4-readonly-audits.md) | 只读审计报告（webui 攻击面 / 导入器健壮性） | queued | | | N1 | 报告落 `results/night-run/`，不入 git |
@@ -36,3 +36,4 @@
 - 2026-11-28 22:10 战略窗口：九门禁本地全绿（pytest 401）；写入协议、账本、工单 N1~N4 与 W1。
 - 2026-11-28 22:13 战略窗口：N1 派发，执行窗口（start-plan GLM-5.3-Flash）已创建。巡检任务改为每小时整点一次、共 18 次（「每 N 分钟」在本环境不能限定次数），首次 23:00。
 - 2026-11-28 22:18 战略窗口：执行窗口状态 `needs_attention`（approval）——它读完 HANDOFF / STATE / 工单并自检红线通过后，停在第一条需要权限确认的操作上。新会话的权限模式逐条要求人工批准，无人值守跑不起来；战略窗口无权也不应代为批准。等用户把该会话（及后续新会话的默认）权限模式调成不逐条确认。
+- 2026-11-28 22:23 执行窗口：权限确认已解除（工具调用全部正常执行），战略窗口 22:18 的 needs_attention 观察已过时。分支/工作树红线自检通过，N1 转入 active，开工。
