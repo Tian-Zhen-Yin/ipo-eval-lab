@@ -62,4 +62,4 @@
 
 | 工单 | 名称 | 状态 | 开始 | 完成 | 备注 |
 |---|---|---|---|---|---|
-| [V1](issues/V1-subagent-e2e.md) | 子代理执行通道端到端验证 | active | 2026-11-29 01:09 | | 验证「战略窗口 Agent 派 night-executor 子代理」新通道能否无人值守走完 HANDOFF §5 六步；仅在本分支执行 |
+| [V1](issues/V1-subagent-e2e.md) | 子代理执行通道端到端验证 | done-awaiting-review | 2026-11-29 01:09 | 2026-11-29 01:11 | 验证「战略窗口 Agent 派 night-executor 子代理」新通道能否无人值守走完 HANDOFF §5 六步；仅在本分支执行。六步全走完，verify_repo 10/10 exit 0，全程零审批；开工 `628f372`、收工见 git log；自述见 [reports/V1.md](reports/V1.md)。验收归战略窗口，不归巡检 |
