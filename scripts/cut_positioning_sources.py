@@ -206,7 +206,7 @@ def build() -> dict[str, dict]:
             "title": title,
             "source_type": stype,
             "effective_from": eff,
-            "source_ref": json.dumps([str(p.relative_to(REPO)) for p in files], ensure_ascii=False),
+            "source_ref": json.dumps([p.relative_to(REPO).as_posix() for p in files], ensure_ascii=False),
             "downloaded_at": "2026-11-13",
             "checksum": sha256_of(files),
             "articles": [
@@ -229,6 +229,18 @@ def render(law: dict) -> str:
     return HEADER + body
 
 
+def _canonical(text: str) -> str:
+    """`--check` 的比对口径：抹掉两处与条文内容无关的易变项。
+
+    - `extracted_at` 是生成当天日期，逐字节比对会让检查只在生成日当天通过；
+    - `source_ref` 的路径分隔符随操作系统——已入库文件在 Windows 上生成（JSON 串里是
+      转义后的双反斜杠），而 CI 在 Linux、开发机在 macOS。条文正文本身跨平台逐字一致，
+      所以只归一化 `source_ref` 行，正文照常参与比对。
+    """
+    text = re.sub(r"extracted_at: '[^']*'", "extracted_at: <date>", text)
+    return re.sub(r"(?m)^(source_ref: .*)$", lambda m: m.group(1).replace("\\\\", "/"), text)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
@@ -240,7 +252,7 @@ def main() -> int:
         path = OUT / f"{law_id}.yaml"
         text = render(law)
         if args.check:
-            if not path.exists() or path.read_text(encoding="utf-8") != text:
+            if not path.exists() or _canonical(path.read_text(encoding="utf-8")) != _canonical(text):
                 stale.append(law_id)
             continue
         path.write_text(text, encoding="utf-8")
