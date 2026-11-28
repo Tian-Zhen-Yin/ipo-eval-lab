@@ -66,7 +66,7 @@
 5. **验收**：对每张 `done-awaiting-review` 的工单按 §7 验收，改 `accepted` 或 `rejected`（逐条写明未过条目）。
 6. **在途工单**（状态为 `dispatched` 或 `active`）：
    - `dispatched` 未满 30 分钟，或 `active` 未满 2 小时：不动它，本轮跳到第 9 步。
-   - `dispatched` 超 30 分钟仍未变 `active`（执行窗口没起来）：`git status --porcelain` 为空就重派一次（备注记 `retried`，同一工单最多重派 1 次）；不为空，或已重派过 → `STATE.md` 记 `needs-user`，调用 `CronPauseSelf`，结束。
+   - `dispatched` 超 30 分钟仍未变 `active`（执行窗口没起来）：备注含 `awaiting-user`、或 `git status --porcelain` 非空、或已重派过 → `STATE.md` 记 `needs-user`，调用 `CronPauseSelf`，结束；否则重派一次（备注记 `retried`，同一工单最多重派 1 次）。
    - `active` 超 2 小时：用 `ListProjects` 找到本项目，再用 `ListSessions` 按标题「夜间执行窗口」找到它的会话，发一句「立即停止，不要再改任何文件」；`STATE.md` 记 `blocked`。若此时 `git status --porcelain` 非空：不清理、不暂存，`STATE.md` 记 `needs-user: 工作树有未提交改动`，调用 `CronPauseSelf`，结束。
 7. **续派**：没有在途工单（`dispatched` / `active`）、且有 `queued` 且 blockers 都已 `accepted` 的工单 → **先**在 `STATE.md` 把它改成 `dispatched` 并提交、push（避免和执行窗口的开工提交抢同一行），**再**按 §8 开新的执行窗口。创建失败就改回 `queued`；连续两次失败 → `STATE.md` 记 `needs-user: 无法创建执行窗口`，调用 `CronPauseSelf`。
 8. **收尾**：既无 `queued` 也无在途工单 → `STATE.md` 事件日志记「队列结束」，调用 `CronPauseSelf`。

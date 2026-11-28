@@ -11,7 +11,7 @@
 
 | 工单 | 名称 | 状态 | 开始 | 完成 | blockers | 备注 |
 |---|---|---|---|---|---|---|
-| [N1](issues/N1-verify-repo.md) | verify_repo 一键门禁 + 泄漏守卫 | dispatched | | | | 2026-11-28 22:13 战略窗口派发 |
+| [N1](issues/N1-verify-repo.md) | verify_repo 一键门禁 + 泄漏守卫 | dispatched | | | | 2026-11-28 22:13 战略窗口派发；22:18 执行窗口读完三份文档后卡在权限确认（needs_attention / approval），等用户处理。awaiting-user |
 | [N2](issues/N2-context-reconcile.md) | CONTEXT.md 对账勘误 | queued | | | N1 | |
 | [N3](issues/N3-coverage-and-tests.md) | 覆盖率基线 + 补测 | queued | | | N1 | |
 | [N4](issues/N4-readonly-audits.md) | 只读审计报告（webui 攻击面 / 导入器健壮性） | queued | | | N1 | 报告落 `results/night-run/`，不入 git |
@@ -34,3 +34,5 @@
 - 2026-11-28 22:02 战略窗口：建分支 `night/2026-11-28`；`.gitignore` 补企业数据默认落盘与上传暂存、密钥模式、会话产物目录（`cde5c08`）；装 `pymupdf`。
 - 2026-11-28 22:05 战略窗口：发现并修复 CI 门禁 4——`scripts/cut_positioning_sources.py --check` 此前在任何非生成日、任何非 Windows 系统上必红（`extracted_at` 写当天日期；`source_ref` 用系统路径分隔符，已入库 YAML 生成于 Windows）。只改检查口径与生成器输出格式，`rulebook/` 未动（`672ef20`）。
 - 2026-11-28 22:10 战略窗口：九门禁本地全绿（pytest 401）；写入协议、账本、工单 N1~N4 与 W1。
+- 2026-11-28 22:13 战略窗口：N1 派发，执行窗口（start-plan GLM-5.3-Flash）已创建。巡检任务改为每小时整点一次、共 18 次（「每 N 分钟」在本环境不能限定次数），首次 23:00。
+- 2026-11-28 22:18 战略窗口：执行窗口状态 `needs_attention`（approval）——它读完 HANDOFF / STATE / 工单并自检红线通过后，停在第一条需要权限确认的操作上。新会话的权限模式逐条要求人工批准，无人值守跑不起来；战略窗口无权也不应代为批准。等用户把该会话（及后续新会话的默认）权限模式调成不逐条确认。
