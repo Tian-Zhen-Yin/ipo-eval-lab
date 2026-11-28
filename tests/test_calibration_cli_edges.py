@@ -215,7 +215,7 @@ def test_signoff_status_resolves_adjudications_from_records(tmp_path, capsys):
     assert "· SSE-MB:general:2:unencoded_gap → pending" in out_text
 
 
-# ── run：完整批次端到端 ──
+# ── run / export-official / digest：端到端 ──
 
 
 @pytest.mark.skipif(not CANDIDATES.exists() or not L2.exists(),
@@ -248,3 +248,54 @@ def test_run_end_to_end_writes_report(tmp_path, capsys):
     assert "M1 校准批次报告" in report and "as_of：2026-11-12" in report
     assert (out / "candidates.jsonl").exists()
     assert (out / "review-queue").is_dir()
+
+
+@pytest.mark.skipif(not CANDIDATES.exists(), reason="需真实候选库")
+def test_export_official_dry_run_exports_nothing_unsigned(tmp_path, capsys):
+    """ADR-0005 R3：未签核条款一律不进正式库——空记录 dry-run 导出 0 条且不落盘。"""
+    rec = tmp_path / "empty.jsonl"
+    rec.write_text("", encoding="utf-8")
+    out = tmp_path / "official"
+    rc = cli.main(["--root", str(REPO), "export-official",
+                   "--candidates", str(CANDIDATES), "--records", str(rec),
+                   "--out", str(out), "--dry-run"])
+    text = capsys.readouterr().out
+    assert rc == 0
+    assert "[试运行] 已导出 0 条已签核条款" in text
+    assert "跳过" in text  # 条款未全部签核的套整套装不入库
+    assert not out.exists()  # dry-run 不落盘（也无 0 条可写）
+
+
+@pytest.mark.skipif(not CANDIDATES.exists() or not L2.exists(),
+                    reason="需真实候选库与 L2 判定文件")
+def test_digest_generates_review_digest(tmp_path, capsys):
+    """digest 子命令：pending 条款 → review-digest.md 三方对照审阅清单（设计 0003 §10）。"""
+    fake_root = tmp_path / "repo"
+    (fake_root / "rulebook").mkdir(parents=True)
+    for name in ("items.yaml", "metrics.yaml"):
+        (fake_root / "rulebook" / name).write_text(
+            (REPO / "rulebook" / name).read_text(encoding="utf-8"), encoding="utf-8")
+    (fake_root / "config").mkdir()
+    (fake_root / "config" / "anchor_normalization.yaml").write_text(
+        (REPO / "config" / "anchor_normalization.yaml").read_text(encoding="utf-8"),
+        encoding="utf-8")
+    (fake_root / "calibration").mkdir()
+    (fake_root / "calibration" / "midas_snapshot.yaml").write_text(
+        (REPO / "calibration" / "midas_snapshot.yaml").read_text(encoding="utf-8"),
+        encoding="utf-8")
+    (fake_root / "calibration" / "golden").mkdir()
+    (fake_root / "calibration" / "golden" / "golden_sets.yaml").write_text(
+        (REPO / "calibration" / "golden" / "golden_sets.yaml").read_text(encoding="utf-8"),
+        encoding="utf-8")
+    (fake_root / "calibration" / "signoff-records.jsonl").write_text("", encoding="utf-8")
+
+    out = tmp_path / "out"
+    assert cli.main(["--root", str(fake_root), "signoff",
+                     "--candidates", str(CANDIDATES), "--l2-judgments", str(L2),
+                     "--as-of", "2026-11-12", "--output", str(out)]) == 0
+    rc = cli.main(["--root", str(fake_root), "digest", "--output", str(out)])
+    text = capsys.readouterr().out
+    assert rc == 0
+    assert "审阅摘要已生成" in text and "待签条款：" in text
+    digest = (out / "signoff-queue" / "review-digest.md").read_text(encoding="utf-8")
+    assert "原文：" in digest and "候选：" in digest  # 三方对照结构

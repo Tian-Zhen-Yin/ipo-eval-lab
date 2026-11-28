@@ -162,6 +162,15 @@ def test_load_l2_judgments_keys_by_board_and_clause(tmp_path):
     assert j[("SZSE-MB", "cn_main_g1_c1")].differences == ["或→且"]
 
 
+def test_load_l2_judgments_tolerates_missing_file_and_blank_lines(tmp_path):
+    """判定文件不存在 → 空表（L2 未预跑的合法调用形态）；文件内空行跳过。"""
+    assert load_l2_judgments(tmp_path / "nope.jsonl") == {}
+    p = tmp_path / "l2.jsonl"
+    p.write_text("\n" + json.dumps({"board": "SSE-MB", "clause_id": "cn_main_g1_c1",
+                                    "equivalent": "yes"}) + "\n\n", encoding="utf-8")
+    assert set(load_l2_judgments(p)) == {("SSE-MB", "cn_main_g1_c1")}
+
+
 # ── 落盘（输出）──
 
 

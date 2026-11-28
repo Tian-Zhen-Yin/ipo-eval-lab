@@ -56,6 +56,18 @@ def test_api_meta_returns_rulebook_meta():
     assert "SSE-MB" in meta["boards"] and "SZSE-MB" in meta["boards"]
 
 
+def test_api_rulebook_returns_group_summary():
+    """/api/rulebook 返回组摘要全集（scope 三段同形，新建页套卡数据源，设计 0010 §2）。"""
+    app = make_app(Path(__import__("tempfile").mkdtemp()))
+    status, summary = app.api_rulebook()
+    assert status == 200
+    scopes: dict[str, int] = {}
+    for g in summary["groups"]:
+        scopes[g["scope"]] = scopes.get(g["scope"], 0) + 1
+    assert scopes == {"set": 28, "positioning": 4, "issuance": 4}
+    assert summary["items"] and summary["laws"]
+
+
 def test_api_static_serves_ui_files_with_mime():
     """静态资源按扩展名给 Content-Type：index.html→text/html，css→text/css，js→text/javascript。"""
     app = make_app(Path(__import__("tempfile").mkdtemp()))
@@ -297,6 +309,16 @@ def test_results_index_skips_corrupt_and_sorts_desc(tmp_path):
     assert st == 200
     assert [r["file"] for r in rows] == ["new.json", "old.json"]  # broken 不进索引
     assert rows[0]["data_source"] == "fixture" and rows[1]["data_source"] is None
+
+
+def test_result_file_corrupt_json_returns_500(tmp_path):
+    """results 白名单内的文件若损坏 → 500 + 可读指引（半截文件不该被当成正常结果返回）。"""
+    app = make_app(tmp_path)
+    rd = tmp_path / "results"
+    rd.mkdir()
+    (rd / "demo.json").write_text("{oops", encoding="utf-8")
+    st, payload = app.api_result_file("demo.json")
+    assert st == 500 and "损坏" in payload["error"] and "demo.json" in payload["error"]
 
 
 # ── companies 目录容错 ──
