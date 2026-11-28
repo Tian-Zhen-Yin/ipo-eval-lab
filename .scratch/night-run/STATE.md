@@ -13,8 +13,8 @@
 |---|---|---|---|---|---|---|
 | [N1](issues/N1-verify-repo.md) | verify_repo 一键门禁 + 泄漏守卫 | accepted | 2026-11-28 22:23 | 2026-11-28 22:35 | | Flash 执行窗口实现（22:30 被取消时尚未提交），战略窗口补提交并验收（`2f70785`）；自述见 [reports/N1.md](reports/N1.md) |
 | [N2](issues/N2-context-reconcile.md) | CONTEXT.md 对账勘误 | accepted | 2026-11-28 23:25 | 2026-11-28 23:30 | N1 | 2026-11-28 23:21 异机派发（start-plan Flash）；23:25 开工；23:30 收工；2026-11-29 00:01 巡检验收通过——四条全过（提交只碰允许路径 821050e/93d41f5/6d7162a/e9a9254；报告逐条附命令输出且「未能核实」节在；diff 九处改动与报告核实记录逐条对应、禁词「唯余/仅剩」亲跑清零；verify_repo 10/10 亲跑 exit 0）；自述见 [reports/N2.md](reports/N2.md) |
-| [N3](issues/N3-coverage-and-tests.md) | 覆盖率基线 + 补测 | active | 2026-11-29 00:16 | | N1 | 2026-11-29 00:01 巡检续派（start-plan Flash）；00:02 巡检曾观察 needs_attention（approval），00:16 权限确认已解除、窗口正常执行；00:16 执行窗口开工 |
-| [N4](issues/N4-readonly-audits.md) | 只读审计报告（webui 攻击面 / 导入器健壮性） | queued | | | N1 | 报告落 `results/night-run/`，不入 git |
+| [N3](issues/N3-coverage-and-tests.md) | 覆盖率基线 + 补测 | done-awaiting-review | 2026-11-29 00:16 | 2026-11-29 00:55 | N1 | 2026-11-29 00:01 巡检续派（start-plan Flash）；00:02 巡检曾观察 needs_attention（approval），00:16 权限确认已解除、窗口正常执行；00:16 开工、00:55 收工——54 新测（411→464+1xfail），trace 口径三模块 27.3/64.6/68.5→99.4/97.6/73.5（全包 87.5→92.3），实现零改动（diff ipo_eval_lab/ 空），verify_repo 10/10；1 条疑似 bug xfail(strict) 钉住（见「发现的疑似 bug」）；自述见 [reports/N3.md](reports/N3.md) |
+| [N4](issues/N4-readonly-audits.md) | 只读审计报告（webui 攻击面 / 导入器健壮性） | active | 2026-11-29 00:55 | | N1 | 报告落 `results/night-run/`，不入 git；按本夜修订（HANDOFF §4）由 N3 窗口条件续跑，与 N3 收工同一提交开工 |
 | [W1](issues/W1-narrative-validator-draft.md) | 层④叙述校验器草稿 + ADR 草稿 | queued | | | N1 | 夜里只出草稿，技能封装待用户拍板 |
 
 状态取值：`queued` / `dispatched` / `active` / `done-awaiting-review` / `accepted` / `rejected` / `blocked`。
@@ -31,7 +31,7 @@
 
 ## 发现的疑似 bug
 
-- （空）
+- **（N3，2026-11-29）`calibrate_run` 在 L2 判定缺失时仍按 g4 自动入候选库**：CLI `run` 不带 `--l2-judgments`（合法调用形态）且候选其余闸门全绿、快照 exact 时，候选被标 g4 自动写进 `candidates.jsonl`——设计 0003 §9 g4 前提是「回译 yes」，未执行≠通过；实现里「L3 未执行 → g2 不入候选库」有对称分支，L2 未执行却没有。未修实现，已用 `tests/test_calibration_pipeline_flow.py::test_calibrate_run_missing_l2_judgment_must_not_auto_promote` 的 `xfail(strict=True)` 钉住（实现修复后该测试转 XPASS 会红，须摘标记）。留用户白天拍板：要么补对称分支，要么在文档里把「无判定即 g4」合法化。
 
 ## 事件日志
 
@@ -51,3 +51,4 @@
 - 2026-11-29 00:02 巡检（第 1 轮）：无 HALT；分支 night/2026-11-28；工作树干净；git diff master...HEAD 无红线路径。N2 验收通过转 accepted——四条全过：提交只碰允许路径（821050e/93d41f5/6d7162a/e9a9254）、reports/N2.md 逐条附命令输出且有「未能核实」节、diff 九处改动与报告核实记录逐条对应且禁词亲跑清零、verify_repo 10/10 亲跑 exit 0。N3 续派：00:01 账本先行提交并 push（`317d1ca`），开新执行窗口（start-plan Flash，标题「夜间执行窗口 · N3 · 覆盖率基线 + 补测」）；00:02 观察窗口 needs_attention（approval）——§B4 风险复现（新会话默认权限档仍逐条审批，与 N2 初建同型），备注记 awaiting-user；按 30 分钟规则本轮不动，下轮若仍未 active 则记 needs-user 并调用 CronPauseSelf。verify_repo：10/10。
 - 2026-11-29 00:16 执行窗口：N3 权限确认经用户界面解除，窗口正常执行，转 active 开工（`88851b6`）；巡检 00:02 的 needs_attention 观察已过时，下一轮巡检勿再按 awaiting-user 处理。
 - 2026-11-29 00:21 战略窗口（用户在线拍板）：确认规律——每个经 CreateSession 新开的会话，第一个需权限确认的操作必停一次人工审批（源机 N1、本机 N2/N3 三窗三现），批一次后该会话全程畅行；创建者无权代批，属宿主安全设计，非权限档设置失效。用户拍板：今晚剩余工单（N4、W1）不再新开执行窗口，由已解卡的 N3 窗口**条件续跑**——HANDOFF §4 增「本夜修订」（收工与下一张开工合并提交、不留无在途空档、届时已被接走即停），§5.6 增例外指针，PLAYBOOK §B4 增实测记；条件续做指令已排入 N3 窗口队列（其忙完 N3 才会收到）。巡检验收、2h 单工单超时与止损不变。
+- 2026-11-29 00:55 执行窗口：N3 收工 + N4 开工（本夜修订合并提交）——N3：54 新测三文件（pipeline 流程 17 / webui 边界 23 / CLI 边界 14），全量 411→464 passed + 1 xfailed，trace 口径覆盖率 pipeline 27.3→99.4%、__main__ 64.6→97.6%、webui 68.5→73.5%（余量为按工单约定不测的 HTTP 薄壳）、全包 87.5→92.3%；实现零改动（diff ipo_eval_lab/ 空）；verify_repo 10/10；疑似 bug 1 条（L2 缺判定仍自动入候选库，xfail 钉住）。N4：只读审计（webui 攻击面 / 导入器健壮性）开工，报告落 results/night-run/ 不入 git。
