@@ -1,0 +1,36 @@
+# 夜间账本
+
+> 只认这里和 git。每轮巡检、每张工单的开工与收工都要更新本文件并提交。
+> 协议见 [HANDOFF.md](HANDOFF.md)。
+
+- 分支：`night/2026-11-28`（基线 `master` @ `6153023`）
+- 窗口：周末 58 小时，约周五 23:00 至周一 09:00
+- 执行窗口模型：`account:bigmodel-start-plan/GLM-5.3-Flash`
+
+## 工单队列
+
+| 工单 | 名称 | 状态 | 开始 | 完成 | blockers | 备注 |
+|---|---|---|---|---|---|---|
+| [N1](issues/N1-verify-repo.md) | verify_repo 一键门禁 + 泄漏守卫 | queued | | | | |
+| [N2](issues/N2-context-reconcile.md) | CONTEXT.md 对账勘误 | queued | | | N1 | |
+| [N3](issues/N3-coverage-and-tests.md) | 覆盖率基线 + 补测 | queued | | | N1 | |
+| [N4](issues/N4-readonly-audits.md) | 只读审计报告（webui 攻击面 / 导入器健壮性） | queued | | | N1 | 报告落 `results/night-run/`，不入 git |
+| [W1](issues/W1-narrative-validator-draft.md) | 层④叙述校验器草稿 + ADR 草稿 | queued | | | N1 | 夜里只出草稿，技能封装待用户拍板 |
+
+状态取值：`queued` / `dispatched` / `active` / `done-awaiting-review` / `accepted` / `rejected` / `blocked`。
+
+## 待拍板（给用户）
+
+- 远端 CI 为什么 4 次运行都是 0 个 job——需要登录 GitHub 看 Actions 页（工作流状态是 active，仓库公开）。
+- `pymupdf` 在 CI 里没有上限（`>=1.24`），本地装到的 2.2 连带 10 个包、约 250MB（onnxruntime、numpy 等）。要不要给 CI 和本地都钉一个轻量版本。
+- 是否允许给 N3 装 `coverage`（仅开发期工具）。未拍板前 N3 用标准库 `trace` 出粗基线。
+
+## 发现的疑似 bug
+
+- （空）
+
+## 事件日志
+
+- 2026-11-28 22:02 战略窗口：建分支 `night/2026-11-28`；`.gitignore` 补企业数据默认落盘与上传暂存、密钥模式、会话产物目录（`cde5c08`）；装 `pymupdf`。
+- 2026-11-28 22:05 战略窗口：发现并修复 CI 门禁 4——`scripts/cut_positioning_sources.py --check` 此前在任何非生成日、任何非 Windows 系统上必红（`extracted_at` 写当天日期；`source_ref` 用系统路径分隔符，已入库 YAML 生成于 Windows）。只改检查口径与生成器输出格式，`rulebook/` 未动（`672ef20`）。
+- 2026-11-28 22:10 战略窗口：九门禁本地全绿（pytest 401）；写入协议、账本、工单 N1~N4 与 W1。
