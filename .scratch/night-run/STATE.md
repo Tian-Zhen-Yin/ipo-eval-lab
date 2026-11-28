@@ -55,6 +55,7 @@
 - 2026-11-29 01:00 巡检（第 2 轮）：无 HALT；分支 night/2026-11-28；工作树干净；git diff master...HEAD 无红线路径。N3 验收通过转 accepted——四条全过（六提交只碰允许路径 88851b6/ed9eaf5/4d805fa/fccf0e0/1a91429/2b401e9；覆盖率对照三模块齐备；实现零改动亲跑为空；空测试/中文说明 AST 亲验 0/0、全量 pytest 亲跑 464 passed+1 xfailed；verify_repo 10/10 亲跑 exit 0）。N4 在途（00:55 起 active，未超 2h）本轮不动；W1 仍 queued——按本夜修订不新开窗口，待 N4 收工由同窗口续跑。verify_repo：10/10。
 - 2026-11-29 01:05 战略窗口（源机）：应用户「根治每新开一个窗口都卡人工审批」的要求查明根因——会话库（session.permission 分布：本会话 guarded、CreateSession 子会话一律 build）、宿主日志（approval 事件 22:17:56 开、22:22:28 用户手批闭合）、程序本体（`CreateSession` 处理器内写死 `setMode("build")`；自动化任务绑定创建会话、沿用其模式与模型）三源核实。顺带解释：本机巡检从未卡审批，正因巡检是绑定在本会话上的定时任务而非新会话。
 - 2026-11-29 01:25 战略窗口（源机）：根治落地——新增项目级代理定义 `.zcode/agents/night-executor.md`（模型 account:bigmodel-start-plan/GLM-5.3-Flash，工具限 Read/Edit/Write/Bash，系统提示内含行事规则），HANDOFF §1/§4/§6/§8/§9、PLAYBOOK §0/§B4/§B5/§C/§D/§G 修订为子代理派发；探测实证（guarded 下子代理三操作零审批、start-plan Flash 记录在案）。因异机在途（N4 active），改动落分支 `night-run/subagent-dispatch` 待异机合并，本机不再推 night/2026-11-28。
+- 2026-11-29 01:13 战略窗口（源机）：V1 端到端验证 accepted——night-executor 子代理在本分支无人值守走完 §5 六步（开工/收工/报告回填三提交均由子代理直接提交并推送，约 3 分钟、16 次工具调用、238K tokens），**全程零审批、零 needs_attention**，含两次 git push 与 verify_repo 全量跑（10/10）；战略窗口复验：队列表对 origin/night/2026-11-28 逐字节一致、门禁亲跑 exit 0。新通道「战略窗口 Agent 派子代理」就此实证成立，根治完成。待异机合并 `night-run/subagent-dispatch`（fetch + merge + push）后，后续夜晚按新 HANDOFF/PLAYBOOK 执行。
 
 ## 分支验证工单（night-run/subagent-dispatch）
 
@@ -62,4 +63,4 @@
 
 | 工单 | 名称 | 状态 | 开始 | 完成 | 备注 |
 |---|---|---|---|---|---|
-| [V1](issues/V1-subagent-e2e.md) | 子代理执行通道端到端验证 | done-awaiting-review | 2026-11-29 01:09 | 2026-11-29 01:11 | 验证「战略窗口 Agent 派 night-executor 子代理」新通道能否无人值守走完 HANDOFF §5 六步；仅在本分支执行。六步全走完，verify_repo 10/10 exit 0，全程零审批；开工 `628f372`、收工见 git log；自述见 [reports/V1.md](reports/V1.md)。验收归战略窗口，不归巡检 |
+| [V1](issues/V1-subagent-e2e.md) | 子代理执行通道端到端验证 | accepted | 2026-11-29 01:09 | 2026-11-29 01:11 | 验证「战略窗口 Agent 派 night-executor 子代理」新通道能否无人值守走完 HANDOFF §5 六步；仅在本分支执行。六步全走完，verify_repo 10/10 exit 0，全程零审批；开工 `628f372`、收工 `f8adeeb`、报告回填 `5018eb7`；自述见 [reports/V1.md](reports/V1.md)。01:13 战略窗口复验全过——三提交已推送、报告齐备、队列表对 origin/night/2026-11-28 逐字节一致、门禁亲跑 10/10，**新通道实证成立** |
