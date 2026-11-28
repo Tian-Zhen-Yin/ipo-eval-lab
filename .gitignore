@@ -33,6 +33,7 @@ enterprises/
 .scratch/ui-runs/
 
 # 会话产物（录屏、插件工作目录、演示构建件），不是项目资产
+.DS_Store
 recordings/
 .v2c/
 .video_agent/

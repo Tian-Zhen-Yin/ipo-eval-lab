@@ -25,7 +25,7 @@
 - `pymupdf` 在 CI 里没有上限（`>=1.24`），本地装到的 2.2 连带 10 个包、约 250MB（onnxruntime、numpy 等）。要不要给 CI 和本地都钉一个轻量版本。
 - 是否允许给 N3 装 `coverage`（仅开发期工具）。未拍板前 N3 用标准库 `trace` 出粗基线。
 - CI 依赖清单缺 `openpyxl`：`.github/workflows/ci.yml` 的 `pip install` 一行没有它，而 `ipo_eval_lab/ingest/` 要用，CI 真跑起来第 1 步就会红。加一个包名即可，等你点头再改。
-- 新会话首操作审批（宿主安全设计：CreateSession 创建者无权代批；源机 N1、本机 N2/N3 三窗三现，批一次后该会话全程畅行）——以后夜晚二选一：每张工单派发后头几分钟内人工批一次；或照 2026-11-29 先例由用户拍板「已解卡窗口条件续跑当夜剩余」。设置中的「新会话默认权限模式」对本夜 API 建的会话未生效，是否存在可根治的档位，有空可再核。
+- ~~新会话首操作审批——是否存在可根治的档位~~ **已根治（2026-11-29 01:25，源机）**：宿主对 `CreateSession` 开出的会话在代码级强制 `build` 模式（`setMode("build")` 写死，项目配置、设置里的默认档一概不看）——不是设置失效，是宿主闸门，消不掉；根治＝不再新开会话，执行窗口改由战略窗口用 `Agent` 派**子代理**（类型 `night-executor`，`.zcode/agents/night-executor.md`，模型钉死 start-plan Flash，权限跟随战略窗口）。源机实测：guarded 战略窗口下子代理读/写/git 零审批，模型记录为 `account:bigmodel-start-plan / GLM-5.3-Flash`。改动在分支 `night-run/subagent-dispatch`（本机 N4 在途未合入），异机 `git fetch && git merge origin/night-run/subagent-dispatch && git push` 收编；今晚 N4 及其条件续跑按旧通道走完，不受影响。
 
 **执行地点变更（2026-11-28 22:30）**：用户决定在另一台 Mac 上执行。启动步骤见 [PLAYBOOK.md](PLAYBOOK.md) §B；先确认新会话的权限模式不会逐条要求确认（§B4）。下一张可派的工单是 N2。
 
@@ -53,3 +53,5 @@
 - 2026-11-29 00:21 战略窗口（用户在线拍板）：确认规律——每个经 CreateSession 新开的会话，第一个需权限确认的操作必停一次人工审批（源机 N1、本机 N2/N3 三窗三现），批一次后该会话全程畅行；创建者无权代批，属宿主安全设计，非权限档设置失效。用户拍板：今晚剩余工单（N4、W1）不再新开执行窗口，由已解卡的 N3 窗口**条件续跑**——HANDOFF §4 增「本夜修订」（收工与下一张开工合并提交、不留无在途空档、届时已被接走即停），§5.6 增例外指针，PLAYBOOK §B4 增实测记；条件续做指令已排入 N3 窗口队列（其忙完 N3 才会收到）。巡检验收、2h 单工单超时与止损不变。
 - 2026-11-29 00:55 执行窗口：N3 收工 + N4 开工（本夜修订合并提交）——N3：54 新测三文件（pipeline 流程 17 / webui 边界 23 / CLI 边界 14），全量 411→464 passed + 1 xfailed，trace 口径覆盖率 pipeline 27.3→99.4%、__main__ 64.6→97.6%、webui 68.5→73.5%（余量为按工单约定不测的 HTTP 薄壳）、全包 87.5→92.3%；实现零改动（diff ipo_eval_lab/ 空）；verify_repo 10/10；疑似 bug 1 条（L2 缺判定仍自动入候选库，xfail 钉住）。N4：只读审计（webui 攻击面 / 导入器健壮性）开工，报告落 results/night-run/ 不入 git。
 - 2026-11-29 01:00 巡检（第 2 轮）：无 HALT；分支 night/2026-11-28；工作树干净；git diff master...HEAD 无红线路径。N3 验收通过转 accepted——四条全过（六提交只碰允许路径 88851b6/ed9eaf5/4d805fa/fccf0e0/1a91429/2b401e9；覆盖率对照三模块齐备；实现零改动亲跑为空；空测试/中文说明 AST 亲验 0/0、全量 pytest 亲跑 464 passed+1 xfailed；verify_repo 10/10 亲跑 exit 0）。N4 在途（00:55 起 active，未超 2h）本轮不动；W1 仍 queued——按本夜修订不新开窗口，待 N4 收工由同窗口续跑。verify_repo：10/10。
+- 2026-11-29 01:05 战略窗口（源机）：应用户「根治每新开一个窗口都卡人工审批」的要求查明根因——会话库（session.permission 分布：本会话 guarded、CreateSession 子会话一律 build）、宿主日志（approval 事件 22:17:56 开、22:22:28 用户手批闭合）、程序本体（`CreateSession` 处理器内写死 `setMode("build")`；自动化任务绑定创建会话、沿用其模式与模型）三源核实。顺带解释：本机巡检从未卡审批，正因巡检是绑定在本会话上的定时任务而非新会话。
+- 2026-11-29 01:25 战略窗口（源机）：根治落地——新增项目级代理定义 `.zcode/agents/night-executor.md`（模型 account:bigmodel-start-plan/GLM-5.3-Flash，工具限 Read/Edit/Write/Bash，系统提示内含行事规则），HANDOFF §1/§4/§6/§8/§9、PLAYBOOK §0/§B4/§B5/§C/§D/§G 修订为子代理派发；探测实证（guarded 下子代理三操作零审批、start-plan Flash 记录在案）。因异机在途（N4 active），改动落分支 `night-run/subagent-dispatch` 待异机合并，本机不再推 night/2026-11-28。
