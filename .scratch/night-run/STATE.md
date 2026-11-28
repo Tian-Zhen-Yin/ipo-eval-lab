@@ -55,3 +55,11 @@
 - 2026-11-29 01:00 巡检（第 2 轮）：无 HALT；分支 night/2026-11-28；工作树干净；git diff master...HEAD 无红线路径。N3 验收通过转 accepted——四条全过（六提交只碰允许路径 88851b6/ed9eaf5/4d805fa/fccf0e0/1a91429/2b401e9；覆盖率对照三模块齐备；实现零改动亲跑为空；空测试/中文说明 AST 亲验 0/0、全量 pytest 亲跑 464 passed+1 xfailed；verify_repo 10/10 亲跑 exit 0）。N4 在途（00:55 起 active，未超 2h）本轮不动；W1 仍 queued——按本夜修订不新开窗口，待 N4 收工由同窗口续跑。verify_repo：10/10。
 - 2026-11-29 01:05 战略窗口（源机）：应用户「根治每新开一个窗口都卡人工审批」的要求查明根因——会话库（session.permission 分布：本会话 guarded、CreateSession 子会话一律 build）、宿主日志（approval 事件 22:17:56 开、22:22:28 用户手批闭合）、程序本体（`CreateSession` 处理器内写死 `setMode("build")`；自动化任务绑定创建会话、沿用其模式与模型）三源核实。顺带解释：本机巡检从未卡审批，正因巡检是绑定在本会话上的定时任务而非新会话。
 - 2026-11-29 01:25 战略窗口（源机）：根治落地——新增项目级代理定义 `.zcode/agents/night-executor.md`（模型 account:bigmodel-start-plan/GLM-5.3-Flash，工具限 Read/Edit/Write/Bash，系统提示内含行事规则），HANDOFF §1/§4/§6/§8/§9、PLAYBOOK §0/§B4/§B5/§C/§D/§G 修订为子代理派发；探测实证（guarded 下子代理三操作零审批、start-plan Flash 记录在案）。因异机在途（N4 active），改动落分支 `night-run/subagent-dispatch` 待异机合并，本机不再推 night/2026-11-28。
+
+## 分支验证工单（night-run/subagent-dispatch）
+
+> 一次性验证单，完成即弃，不属于常规夜单序列；本节不归队列表所有，队列表一个字未动。
+
+| 工单 | 名称 | 状态 | 开始 | 完成 | 备注 |
+|---|---|---|---|---|---|
+| [V1](issues/V1-subagent-e2e.md) | 子代理执行通道端到端验证 | active | 2026-11-29 01:09 | | 验证「战略窗口 Agent 派 night-executor 子代理」新通道能否无人值守走完 HANDOFF §5 六步；仅在本分支执行 |
