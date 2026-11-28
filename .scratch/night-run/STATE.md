@@ -12,7 +12,7 @@
 | 工单 | 名称 | 状态 | 开始 | 完成 | blockers | 备注 |
 |---|---|---|---|---|---|---|
 | [N1](issues/N1-verify-repo.md) | verify_repo 一键门禁 + 泄漏守卫 | accepted | 2026-11-28 22:23 | 2026-11-28 22:35 | | Flash 执行窗口实现（22:30 被取消时尚未提交），战略窗口补提交并验收（`2f70785`）；自述见 [reports/N1.md](reports/N1.md) |
-| [N2](issues/N2-context-reconcile.md) | CONTEXT.md 对账勘误 | queued | | | N1 | |
+| [N2](issues/N2-context-reconcile.md) | CONTEXT.md 对账勘误 | dispatched | | | N1 | 2026-11-28 23:21 异机派发（start-plan Flash） |
 | [N3](issues/N3-coverage-and-tests.md) | 覆盖率基线 + 补测 | queued | | | N1 | |
 | [N4](issues/N4-readonly-audits.md) | 只读审计报告（webui 攻击面 / 导入器健壮性） | queued | | | N1 | 报告落 `results/night-run/`，不入 git |
 | [W1](issues/W1-narrative-validator-draft.md) | 层④叙述校验器草稿 + ADR 草稿 | queued | | | N1 | 夜里只出草稿，技能封装待用户拍板 |
@@ -43,3 +43,4 @@
 - 2026-11-28 22:30 战略窗口：用户决定把执行迁到另一台 Mac。取消 N1 执行窗口——取消时它已写完脚本与测试、正在跑第一次完整十步门禁，战略窗口事先没有再核对它的状态；删除本机巡检任务，避免两台机器抢同一分支。
 - 2026-11-28 22:35 战略窗口：审查执行窗口留下的 `scripts/verify_repo.py` 与测试，达标，验收 N1。一处修正：守卫读 git 失败时原先静默放行，改为失败即红，补一条测试。提交 `2f70785`，pytest 411。N2~N4、W1 的 blocker 就此解除。
 - 2026-11-28 22:40 战略窗口：导出 `PLAYBOOK.md`（计划、异机执行手册、巡检任务定义、踩坑记录）。队列：N2~N4、W1 均 `queued`，下一张可派的是 N2。
+- 2026-11-28 23:21 战略窗口（异机）：按 PLAYBOOK §B 启动——仓库克隆至本机、Python 3.12 venv 依赖装齐、预检全绿（verify_repo 10/10，含 pytest 全量）；用户确认新会话默认权限模式不逐条确认（§B4）；本机承载项目标题为「ipo」而非源机器的「IPO-eva-lab」，HANDOFF §8 项目指针已相应修正；N2 派发。
