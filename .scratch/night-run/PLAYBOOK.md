@@ -4,6 +4,13 @@
 > 读者：用户本人，以及那台机器上新开的 ZCode 会话（战略窗口）。
 > 本文与同目录的 `HANDOFF.md`（协议）、`STATE.md`（账本）、`issues/`（工单）、`reports/`（完工自述）合起来是完整交接。执行窗口和巡检只读那三份协议文件，不读本文。
 
+## 项目地址
+
+- 仓库：<https://github.com/Tian-Zhen-Yin/ipo-eval-lab>（公开）
+- 推送用 SSH：`git@github.com:Tian-Zhen-Yin/ipo-eval-lab.git`
+- 本手册所在分支：[`night/2026-11-28`](https://github.com/Tian-Zhen-Yin/ipo-eval-lab/tree/night/2026-11-28)，基线 `master` @ `6153023`
+- 本手册在线版：[`.scratch/night-run/PLAYBOOK.md`](https://github.com/Tian-Zhen-Yin/ipo-eval-lab/blob/night/2026-11-28/.scratch/night-run/PLAYBOOK.md)
+
 ## 0. 在新机器上怎么开始（给用户）
 
 1. 拉下分支，装好依赖，预检跑绿（§B1 ~ B3）。
@@ -86,8 +93,10 @@
 
 ### B1 取代码
 
+仓库是公开的：克隆走 HTTPS 不需要凭据；推送走 SSH，或在 Mac mini 上配好 HTTPS 凭据。
+
 ```bash
-git clone git@github.com:Tian-Zhen-Yin/ipo-eval-lab.git
+git clone https://github.com/Tian-Zhen-Yin/ipo-eval-lab.git      # 或 git@github.com:Tian-Zhen-Yin/ipo-eval-lab.git
 cd ipo-eval-lab
 git switch night/2026-11-28
 ```
