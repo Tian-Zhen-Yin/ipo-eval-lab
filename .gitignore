@@ -14,5 +14,27 @@ results/
 # 企业真实数据（ADR-0013：导入保存目录，与 fixtures/ 物理分离，不入 git）
 enterprises/
 
-# ZCode Sites 部署暂存
+# ZCode Sites 部署暂存与本机站点指针
 .zcode-site/
+.zcode-site.json
+
+# 密钥与本地环境变量（永不入库）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 企业数据默认落盘与上传暂存（与 enterprises/ 同等对待，不入 git）
+# ADR-0013：import_profile 默认落 .scratch/ingest/、webui 补录落 .scratch/ui-runs/；
+# 2026-11-28 补洞——此前这三处未忽略，企业主体一经导入/补录即暴露在 git status 里
+.scratch/ingest/
+.scratch/ingest-uploads/
+.scratch/ui-runs/
+
+# 会话产物（录屏、插件工作目录、演示构建件），不是项目资产
+recordings/
+.v2c/
+.video_agent/
+.scratch/demo-video/
+.scratch/proto-build/
