@@ -11,7 +11,7 @@
 
 | 工单 | 名称 | 状态 | 开始 | 完成 | blockers | 备注 |
 |---|---|---|---|---|---|---|
-| [N1](issues/N1-verify-repo.md) | verify_repo 一键门禁 + 泄漏守卫 | queued | | | | |
+| [N1](issues/N1-verify-repo.md) | verify_repo 一键门禁 + 泄漏守卫 | dispatched | | | | 2026-11-28 22:13 战略窗口派发 |
 | [N2](issues/N2-context-reconcile.md) | CONTEXT.md 对账勘误 | queued | | | N1 | |
 | [N3](issues/N3-coverage-and-tests.md) | 覆盖率基线 + 补测 | queued | | | N1 | |
 | [N4](issues/N4-readonly-audits.md) | 只读审计报告（webui 攻击面 / 导入器健壮性） | queued | | | N1 | 报告落 `results/night-run/`，不入 git |
